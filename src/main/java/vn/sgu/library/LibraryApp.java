@@ -1,6 +1,7 @@
 package vn.sgu.library;
 
 import vn.sgu.library.view.CirculationDialog;
+import vn.sgu.library.view.DialogText;
 import vn.sgu.library.view.ReaderDialog;
 import vn.sgu.library.view.ReaderSelfDialog;
 import vn.sgu.library.view.ReportDialog;
@@ -77,6 +78,7 @@ public final class LibraryApp {
         JButton add = new JButton("Thêm sách");
         JButton edit = new JButton("Sửa sách");
         JButton hide = new JButton("Ẩn sách");
+        JButton hidden = new JButton("Sách đã ẩn");
         JButton copies = new JButton("Quản lý bản sao");
         JButton catalogs = new JButton("Danh mục nền");
         JButton readers = new JButton("Độc giả/thẻ");
@@ -85,7 +87,8 @@ public final class LibraryApp {
         JButton accounts = new JButton("Tài khoản");
         JButton fines = new JButton("Phạt/công nợ");
         JButton myProfile = new JButton("Hồ sơ của tôi");
-        bookActions.add(add); bookActions.add(edit); bookActions.add(hide); bookActions.add(copies); bookActions.add(catalogs);
+        bookActions.add(add); bookActions.add(edit); bookActions.add(hide); bookActions.add(hidden);
+        bookActions.add(copies); bookActions.add(catalogs);
         serviceActions.add(readers); serviceActions.add(circulation); serviceActions.add(fines); serviceActions.add(reports);
         serviceActions.add(accounts); serviceActions.add(myProfile);
         actions.add(searchActions); actions.add(bookActions); actions.add(serviceActions);
@@ -105,6 +108,7 @@ public final class LibraryApp {
         add.setVisible(!readerRole);
         edit.setVisible(!readerRole);
         hide.setVisible(!readerRole);
+        hidden.setVisible(!readerRole);
         copies.setVisible(!readerRole);
         catalogs.setVisible(!readerRole);
         readers.setVisible(!readerRole);
@@ -120,6 +124,7 @@ public final class LibraryApp {
         add.addActionListener(e -> editBook(frame, null));
         edit.addActionListener(e -> { Integer id = selectedBookId(frame); if (id != null) editBook(frame, id); });
         hide.addActionListener(e -> hideBook(frame));
+        hidden.addActionListener(e -> showHiddenBooks(frame));
         copies.addActionListener(e -> manageCopies(frame));
         catalogs.addActionListener(e -> { CatalogManagerDialog.show(frame, dao); refresh(search.getText()); });
         readers.addActionListener(e -> ReaderDialog.show(frame));
@@ -184,9 +189,71 @@ public final class LibraryApp {
     private void hideBook(Component parent) {
         Integer id = selectedBookId(parent);
         if (id == null) return;
-        if (JOptionPane.showConfirmDialog(parent, "Ẩn đầu sách đã chọn? Lịch sử và bản sao sẽ được giữ lại.", "Xác nhận", JOptionPane.YES_NO_OPTION) != JOptionPane.YES_OPTION) return;
+        if (JOptionPane.showConfirmDialog(parent,
+                DialogText.wrap("Ẩn đầu sách đã chọn?\nLịch sử và bản sao sẽ được giữ lại."),
+                "Xác nhận", JOptionPane.YES_NO_OPTION) != JOptionPane.YES_OPTION) {
+            return;
+        }
         try { dao.hide(id); refresh(search.getText()); }
         catch (SQLException ex) { showError(parent, ex); }
+    }
+
+    private void showHiddenBooks(JFrame owner) {
+        DefaultTableModel hiddenModel = new DefaultTableModel(
+                new Object[]{"Mã sách", "Tên sách", "Tác giả"}, 0) {
+            @Override public boolean isCellEditable(int row, int column) { return false; }
+        };
+        try {
+            for (BookRow book : dao.hiddenBooks()) {
+                hiddenModel.addRow(new Object[]{book.code(), book.title(), book.authors()});
+            }
+        } catch (SQLException ex) {
+            showError(owner, ex);
+            return;
+        }
+
+        JDialog dialog = new JDialog(owner, "Sách đã ẩn", true);
+        dialog.setDefaultCloseOperation(WindowConstants.DISPOSE_ON_CLOSE);
+        dialog.setLayout(new BorderLayout(8, 8));
+        JTable hiddenTable = new JTable(hiddenModel);
+        hiddenTable.setAutoCreateRowSorter(true);
+        hiddenTable.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
+        hiddenTable.getColumnModel().getColumn(0).setPreferredWidth(95);
+        hiddenTable.getColumnModel().getColumn(1).setPreferredWidth(325);
+        hiddenTable.getColumnModel().getColumn(2).setPreferredWidth(200);
+        dialog.add(new JScrollPane(hiddenTable), BorderLayout.CENTER);
+
+        JLabel feedback = new JLabel(hiddenModel.getRowCount() == 0 ? "Không có đầu sách đã ẩn." : " ");
+        feedback.setBorder(new EmptyBorder(8, 8, 0, 8));
+        dialog.add(feedback, BorderLayout.NORTH);
+
+        JButton restore = new JButton("Hiện lại");
+        restore.setEnabled(false);
+        hiddenTable.getSelectionModel().addListSelectionListener(
+                e -> restore.setEnabled(hiddenTable.getSelectedRow() >= 0));
+        restore.addActionListener(e -> {
+            int viewRow = hiddenTable.getSelectedRow();
+            if (viewRow < 0) return;
+            int row = hiddenTable.convertRowIndexToModel(viewRow);
+            String code = (String) hiddenModel.getValueAt(row, 0);
+            try {
+                dao.restore(code);
+                hiddenModel.removeRow(row);
+                feedback.setText("Đã hiện lại đầu sách " + code + ".");
+                refresh(search.getText());
+            } catch (SQLException ex) {
+                showError(dialog, ex);
+            }
+        });
+        JButton close = new JButton("Đóng");
+        close.addActionListener(e -> dialog.dispose());
+        JPanel buttons = new JPanel(new FlowLayout(FlowLayout.RIGHT));
+        buttons.add(restore);
+        buttons.add(close);
+        dialog.add(buttons, BorderLayout.SOUTH);
+        dialog.setSize(650, 400);
+        dialog.setLocationRelativeTo(owner);
+        dialog.setVisible(true);
     }
 
     private void manageCopies(Component parent) {
@@ -207,7 +274,7 @@ public final class LibraryApp {
             Runnable load=()->{try{copyModel.setRowCount(0);for(BookCopy row:dao.copies(id))copyModel.addRow(new Object[]{row.barcode(),row.status()});}catch(SQLException ex){showError(dialog,ex);}};
             load.run();
             add.addActionListener(e->{String barcode=JOptionPane.showInputDialog(dialog,"Nhập mã vạch cho bản sao mới:");if(barcode==null)return;try{dao.addCopy(id,barcode.trim());load.run();refresh(search.getText());}catch(SQLException|IllegalArgumentException ex){showError(dialog,ex);}});
-            state.addActionListener(e->{int row=copyTable.getSelectedRow();if(row<0){JOptionPane.showMessageDialog(dialog,"Vui lòng chọn một bản sao.");return;}String barcode=String.valueOf(copyModel.getValueAt(row,0)),old=String.valueOf(copyModel.getValueAt(row,1));if("DANG_MUON".equals(old)){JOptionPane.showMessageDialog(dialog,"Trạng thái ĐANG_MUON chỉ được cập nhật bởi phân hệ mượn/trả.");return;}Object[] states={"SAN_SANG","HONG","MAT"};Object selected=JOptionPane.showInputDialog(dialog,"Chọn trạng thái mới:","Cập nhật bản sao",JOptionPane.PLAIN_MESSAGE,null,states,old);if(selected==null)return;try{dao.updateCopyState(id,barcode,String.valueOf(selected));load.run();refresh(search.getText());}catch(SQLException ex){showError(dialog,ex);}});
+            state.addActionListener(e->{int row=copyTable.getSelectedRow();if(row<0){JOptionPane.showMessageDialog(dialog,"Vui lòng chọn một bản sao.");return;}String barcode=String.valueOf(copyModel.getValueAt(row,0)),old=String.valueOf(copyModel.getValueAt(row,1));if("DANG_MUON".equals(old)){JOptionPane.showMessageDialog(dialog, DialogText.wrap("Trạng thái ĐANG_MUON chỉ được cập nhật bởi phân hệ mượn/trả."));return;}Object[] states={"SAN_SANG","HONG","MAT"};Object selected=JOptionPane.showInputDialog(dialog,"Chọn trạng thái mới:","Cập nhật bản sao",JOptionPane.PLAIN_MESSAGE,null,states,old);if(selected==null)return;try{dao.updateCopyState(id,barcode,String.valueOf(selected));load.run();refresh(search.getText());}catch(SQLException ex){showError(dialog,ex);}});
             close.addActionListener(e->dialog.dispose());dialog.setVisible(true);
         } catch (SQLException ex) { showError(parent, ex); }
     }
@@ -219,7 +286,7 @@ public final class LibraryApp {
             if("23000".equals(sqlEx.getSQLState())) message="Dữ liệu bị trùng hoặc vi phạm ràng buộc CSDL. Hãy kiểm tra mã/tên đã tồn tại.";
             else if(sqlEx.getSQLState()!=null&&sqlEx.getSQLState().startsWith("08")) message="Không kết nối được SQL Server. Kiểm tra dịch vụ, thông tin kết nối và file database/library_catalog.sql.";
         }
-        JOptionPane.showMessageDialog(parent, message, "Không thể thực hiện", JOptionPane.ERROR_MESSAGE);
+        JOptionPane.showMessageDialog(parent, DialogText.wrap(message), "Không thể thực hiện", JOptionPane.ERROR_MESSAGE);
         if (ex instanceof SessionExpiredException) {
             if (parent instanceof Window window && window != activeFrame) {
                 window.dispose();

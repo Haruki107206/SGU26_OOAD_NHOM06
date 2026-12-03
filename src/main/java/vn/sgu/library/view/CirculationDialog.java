@@ -83,7 +83,9 @@ public final class CirculationDialog {
             try {
                 String code = controller.borrow(reader.getText(), barcodes.getText());
                 JOptionPane.showMessageDialog(dialog,
-                        "Đã tạo phiếu " + code + ". Mỗi cuốn có hạn trả sau 14 ngày.");
+                        DialogText.wrap("Đã tạo phiếu " + code + ".\nMỗi cuốn có hạn trả sau 14 ngày."),
+                        "Lập phiếu mượn thành công",
+                        JOptionPane.INFORMATION_MESSAGE);
                 barcodes.setText("");
                 load(dialog);
             } catch (SQLException | IllegalArgumentException ex) {
@@ -105,13 +107,13 @@ public final class CirculationDialog {
             return;
         }
         if (JOptionPane.showConfirmDialog(parent,
-                "Gia hạn lượt mượn đã chọn thêm 7 ngày? Mỗi lượt chỉ được gia hạn một lần.",
+                DialogText.wrap("Gia hạn lượt mượn đã chọn thêm 7 ngày?\nMỗi lượt chỉ được gia hạn một lần."),
                 "Xác nhận gia hạn", JOptionPane.YES_NO_OPTION) != JOptionPane.YES_OPTION) {
             return;
         }
         try {
             LocalDate newDueDate = controller.renew(detailId);
-            JOptionPane.showMessageDialog(parent, "Đã gia hạn. Hạn trả mới: " + newDueDate + ".");
+            JOptionPane.showMessageDialog(parent, DialogText.wrap("Đã gia hạn. Hạn trả mới: " + newDueDate + "."));
             load(parent);
         } catch (SQLException | IllegalArgumentException ex) {
             LibraryApp.showError(parent, ex);
@@ -167,7 +169,7 @@ public final class CirculationDialog {
             } else {
                 message += "\nKhông phát sinh tiền phạt.";
             }
-            JOptionPane.showMessageDialog(parent, message);
+            JOptionPane.showMessageDialog(parent, DialogText.wrap(message));
             load(parent);
         } catch (SQLException | IllegalArgumentException ex) {
             LibraryApp.showError(parent, ex);

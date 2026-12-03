@@ -40,6 +40,16 @@ public final class CatalogController {
         books.hide(id);
     }
 
+    public List<BookRow> hiddenBooks() throws SQLException {
+        AccessControl.requireStaff();
+        return books.hiddenBooks();
+    }
+
+    public void restore(String code) throws SQLException {
+        AccessControl.requireStaff();
+        books.restore(code);
+    }
+
     public List<BookCopy> copies(int id) throws SQLException {
         AccessControl.requireStaff();
         return books.copies(id);

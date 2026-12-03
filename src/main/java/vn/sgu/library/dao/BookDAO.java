@@ -10,7 +10,15 @@ import java.util.ArrayList;
 import java.util.List;
 
 public final class BookDAO {
-    public List<BookRow> search(String text)throws SQLException{
+    public List<BookRow> search(String text) throws SQLException {
+        return search(text, "HOAT_DONG");
+    }
+
+    public List<BookRow> hiddenBooks() throws SQLException {
+        return search("", "AN");
+    }
+
+    private List<BookRow> search(String text, String status) throws SQLException {
         String sql="""
                 SELECT s.ma_sach,s.ten_sach,
                        COALESCE(author_list.author_names,''),
@@ -26,11 +34,17 @@ public final class BookDAO {
                 LEFT JOIN sach_tac_gia sta ON sta.sach_id=s.id LEFT JOIN tac_gia tg ON tg.id=sta.tac_gia_id
                 LEFT JOIN the_loai tl ON tl.id=s.the_loai_id LEFT JOIN nha_xuat_ban nxb ON nxb.id=s.nxb_id
                 LEFT JOIN ke_sach ks ON ks.id=s.ke_sach_id LEFT JOIN ban_sao_sach bs ON bs.sach_id=s.id
-                WHERE s.trang_thai='HOAT_DONG' AND (?='' OR s.ma_sach LIKE ? OR s.ten_sach LIKE ? OR tg.ten_tac_gia LIKE ? OR tl.ten_the_loai LIKE ? OR CAST(s.nam_xuat_ban AS VARCHAR(4)) LIKE ?)
+                WHERE s.trang_thai=? AND (?='' OR s.ma_sach LIKE ? OR s.ten_sach LIKE ? OR tg.ten_tac_gia LIKE ? OR tl.ten_the_loai LIKE ? OR CAST(s.nam_xuat_ban AS VARCHAR(4)) LIKE ?)
                 GROUP BY s.id,s.ma_sach,s.ten_sach,author_list.author_names,tl.ten_the_loai,nxb.ten_nxb,s.nam_xuat_ban,ks.ma_ke ORDER BY s.ten_sach
                 """;
         try(Connection c=Database.openConnection();PreparedStatement p=c.prepareStatement(sql)){
-            String q=text==null?"":text.trim(),like="%"+q+"%";p.setString(1,q);for(int i=2;i<=6;i++)p.setString(i,like);
+            String query = text == null ? "" : text.trim();
+            String pattern = "%" + query + "%";
+            p.setString(1, status);
+            p.setString(2, query);
+            for (int i = 3; i <= 7; i++) {
+                p.setString(i, pattern);
+            }
             try(ResultSet r=p.executeQuery()){List<BookRow> rows=new ArrayList<>();while(r.next())rows.add(new BookRow(r.getString(1),r.getString(2),r.getString(3),nvl(r.getString(4)),nvl(r.getString(5)),r.getInt(6),r.getString(7),r.getInt(8),r.getInt(9)));return rows;}
         }
     }
@@ -90,6 +104,20 @@ public final class BookDAO {
             }
         }
     }
+    public void restore(String code) throws SQLException {
+        String sql = """
+                UPDATE dbo.sach
+                SET trang_thai='HOAT_DONG'
+                WHERE ma_sach=? AND trang_thai='AN'
+                """;
+        try (Connection c = Database.openConnection(); PreparedStatement p = c.prepareStatement(sql)) {
+            p.setString(1, code);
+            if (p.executeUpdate() == 0) {
+                throw new SQLException("Đầu sách không còn trong danh sách đã ẩn. Hãy mở lại danh sách.");
+            }
+        }
+    }
+
     public List<BookCopy> copies(int id)throws SQLException{
         try(Connection c=Database.openConnection();PreparedStatement p=c.prepareStatement("SELECT ma_vach,trang_thai FROM ban_sao_sach WHERE sach_id=? ORDER BY ma_vach")){p.setInt(1,id);try(ResultSet r=p.executeQuery()){List<BookCopy> out=new ArrayList<>();while(r.next())out.add(new BookCopy(r.getString(1),r.getString(2)));return out;}}
     }

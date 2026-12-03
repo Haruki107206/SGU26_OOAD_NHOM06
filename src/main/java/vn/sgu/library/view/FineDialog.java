@@ -248,7 +248,8 @@ public final class FineDialog {
                         .append(" | ").append(line.description() == null ? "" : line.description())
                         .append(System.lineSeparator());
             }
-            JOptionPane.showMessageDialog(parent, text.isEmpty() ? "Phiếu chưa có chi tiết." : text.toString(),
+            String message = text.isEmpty() ? "Phiếu chưa có chi tiết." : text.toString();
+            JOptionPane.showMessageDialog(parent, DialogText.wrap(message),
                     "Chi tiết phiếu phạt #" + fineId, JOptionPane.INFORMATION_MESSAGE);
         } catch (SQLException ex) {
             LibraryApp.showError(parent, ex);

@@ -1,5 +1,7 @@
 package vn.sgu.library;
 
+import vn.sgu.library.view.DialogText;
+
 import vn.sgu.library.controller.CatalogController;
 import vn.sgu.library.dao.CatalogDAO;
 import vn.sgu.library.model.CatalogItem;
@@ -61,7 +63,10 @@ final class CatalogManagerDialog {
     private void delete(Component parent){
         CatalogDAO.Category kind=selectedCatalog();Integer id=selectedId(parent);if(kind==null||id==null)return;
         String name=String.valueOf(model.getValueAt(table.convertRowIndexToModel(table.getSelectedRow()),1));
-        if(JOptionPane.showConfirmDialog(parent,"Xóa mục "+name+"?","Xác nhận xóa",JOptionPane.YES_NO_OPTION)!=JOptionPane.YES_OPTION)return;
+        if (JOptionPane.showConfirmDialog(parent, DialogText.wrap("Xóa mục " + name + "?"),
+                "Xác nhận xóa", JOptionPane.YES_NO_OPTION) != JOptionPane.YES_OPTION) {
+            return;
+        }
         try{controller.deleteCatalog(kind,id);refresh(parent);}
         catch(SQLException ex){LibraryApp.showError(parent,ex);}
     }

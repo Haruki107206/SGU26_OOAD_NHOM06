@@ -102,8 +102,9 @@ public final class AccountDialog {
         }
         boolean activate = "KHOA".equals(account.status());
         String action = activate ? "mở khóa" : "khóa";
-        if (JOptionPane.showConfirmDialog(parent, "Xác nhận " + action + " tài khoản "
-                + account.username() + "?", "Xác nhận", JOptionPane.YES_NO_OPTION) != JOptionPane.YES_OPTION) {
+        if (JOptionPane.showConfirmDialog(parent,
+                DialogText.wrap("Xác nhận " + action + " tài khoản " + account.username() + "?"),
+                "Xác nhận", JOptionPane.YES_NO_OPTION) != JOptionPane.YES_OPTION) {
             return;
         }
         try {
@@ -117,7 +118,7 @@ public final class AccountDialog {
     private void editAccount(Component parent, Account existing) {
         if (existing != null && existing.role() == UserRole.ADMIN) {
             JOptionPane.showMessageDialog(parent,
-                    "Tài khoản Admin mặc định không thể sửa tại màn hình này.");
+                    DialogText.wrap("Tài khoản Admin mặc định không thể sửa tại màn hình này."));
             return;
         }
         try {
