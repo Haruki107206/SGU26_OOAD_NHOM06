@@ -73,7 +73,22 @@ public final class BookDAO {
         }catch(Exception e){c.rollback();if(e instanceof SQLException s)throw s;if(e instanceof IllegalArgumentException a)throw a;throw new SQLException(e);}}
     }
     public void hide(int id)throws SQLException{
-        try(Connection c=Database.openConnection();PreparedStatement p=c.prepareStatement("UPDATE sach SET trang_thai='AN' WHERE id=? AND NOT EXISTS (SELECT 1 FROM ban_sao_sach WHERE sach_id=? AND trang_thai='DANG_MUON')")){p.setInt(1,id);p.setInt(2,id);if(p.executeUpdate()==0)throw new SQLException("Không thể ẩn sách đang có bản sao được mượn.");}
+        // UC_06: Keep the outstanding-loan check stable until the title is hidden.
+        String sql = """
+                UPDATE dbo.sach
+                SET trang_thai='AN'
+                WHERE id=? AND NOT EXISTS (
+                    SELECT 1 FROM dbo.ban_sao_sach WITH (UPDLOCK, HOLDLOCK)
+                    WHERE sach_id=? AND trang_thai='DANG_MUON'
+                )
+                """;
+        try (Connection c = Database.openConnection(); PreparedStatement p = c.prepareStatement(sql)) {
+            p.setInt(1, id);
+            p.setInt(2, id);
+            if (p.executeUpdate() == 0) {
+                throw new SQLException("Không thể ẩn sách đang có bản sao được mượn.");
+            }
+        }
     }
     public List<BookCopy> copies(int id)throws SQLException{
         try(Connection c=Database.openConnection();PreparedStatement p=c.prepareStatement("SELECT ma_vach,trang_thai FROM ban_sao_sach WHERE sach_id=? ORDER BY ma_vach")){p.setInt(1,id);try(ResultSet r=p.executeQuery()){List<BookCopy> out=new ArrayList<>();while(r.next())out.add(new BookCopy(r.getString(1),r.getString(2)));return out;}}

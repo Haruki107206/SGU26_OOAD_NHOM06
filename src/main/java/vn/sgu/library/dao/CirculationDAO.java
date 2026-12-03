@@ -76,10 +76,14 @@ public final class CirculationDAO {
                     throw new SQLException("Độc giả đã mượn hoặc sắp vượt giới hạn 5 bản sao.");
                 }
 
+                // UC_10: Hold the title lock until the loan and copy states are committed.
                 List<Integer> copyIds = new ArrayList<>();
                 try (PreparedStatement statement = connection.prepareStatement("""
-                        SELECT id FROM dbo.ban_sao_sach WITH (UPDLOCK, ROWLOCK)
-                        WHERE ma_vach=? AND trang_thai='SAN_SANG'
+                        SELECT bs.id
+                        FROM dbo.ban_sao_sach bs WITH (UPDLOCK, ROWLOCK)
+                        JOIN dbo.sach s WITH (UPDLOCK, HOLDLOCK) ON s.id=bs.sach_id
+                        WHERE bs.ma_vach=? AND bs.trang_thai='SAN_SANG'
+                          AND s.trang_thai='HOAT_DONG'
                         """)) {
                     for (String barcode : barcodes) {
                         statement.setString(1, barcode);
