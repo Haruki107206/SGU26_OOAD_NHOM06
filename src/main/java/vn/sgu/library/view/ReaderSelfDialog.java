@@ -21,6 +21,7 @@ public final class ReaderSelfDialog {
         new ReaderSelfDialog().open(owner);
     }
 
+    // UC_20 – Xem hồ sơ và lịch sử mượn. Đọc dữ liệu của tài khoản độc giả đang đăng nhập.
     private void open(Window owner) {
         try {
             Reader reader = controller.ownProfile();

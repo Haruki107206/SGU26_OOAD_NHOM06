@@ -79,6 +79,7 @@ public final class CirculationDialog {
         bottom.add(close);
         dialog.add(bottom, BorderLayout.SOUTH);
 
+        // UC_10 – Lập phiếu mượn. Gửi mã độc giả và danh sách mã vạch, sau đó hiện mã phiếu.
         issue.addActionListener(event -> {
             try {
                 String code = controller.borrow(reader.getText(), barcodes.getText());
@@ -101,6 +102,7 @@ public final class CirculationDialog {
         dialog.setVisible(true);
     }
 
+    // UC_14 – Gia hạn lượt mượn tại quầy. Nhân viên xác nhận cộng thêm 7 ngày nếu đủ điều kiện.
     private void renewSelected(Component parent) {
         Integer detailId = selectedDetailId(parent);
         if (detailId == null) {
@@ -120,6 +122,7 @@ public final class CirculationDialog {
         }
     }
 
+    // UC_11 – Ghi nhận trả sách. Chọn tình trạng trả và nhập bồi thường nếu sách hỏng hoặc mất.
     private void returnSelected(Component parent) {
         Integer detailId = selectedDetailId(parent);
         if (detailId == null) {

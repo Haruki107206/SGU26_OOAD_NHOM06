@@ -10,10 +10,12 @@ import java.util.ArrayList;
 import java.util.List;
 
 public final class BookDAO {
+    // UC_13 – Tra cứu danh mục. Lọc từ khóa trên các đầu sách HOAT_DONG.
     public List<BookRow> search(String text) throws SQLException {
         return search(text, "HOAT_DONG");
     }
 
+    // UC_06 – Danh sách sách đã ẩn. Chỉ lấy các đầu sách có trạng thái AN.
     public List<BookRow> hiddenBooks() throws SQLException {
         return search("", "AN");
     }
@@ -68,6 +70,7 @@ public final class BookDAO {
                 """;
         try(Connection c=Database.openConnection();PreparedStatement p=c.prepareStatement(sql)){p.setInt(1,id);try(ResultSet r=p.executeQuery()){if(!r.next())return null;Book b=new Book();b.id=id;b.code=r.getString(1);b.title=r.getString(2);b.authors=nvl(r.getString(3));b.genre=nvl(r.getString(4));b.publisher=nvl(r.getString(5));b.publicationYear=r.getInt(6);b.shelf=nvl(r.getString(7));return b;}}
     }
+    // UC_04, UC_05 – Lưu đầu sách. id dương là cập nhật. Đầu sách mới được chèn cùng liên kết tác giả.
     public void save(Book b)throws SQLException{
         if(b.code.isBlank()||b.title.isBlank()||b.authors.isBlank())throw new IllegalArgumentException("Mã sách, tên sách và tác giả không được để trống.");
         if(b.code.length()>40||b.title.length()>240||b.genre.length()>120||b.publisher.length()>180||b.shelf.length()>80)throw new IllegalArgumentException("Một trường nhập vượt quá độ dài cho phép của CSDL.");
@@ -87,7 +90,7 @@ public final class BookDAO {
         }catch(Exception e){c.rollback();if(e instanceof SQLException s)throw s;if(e instanceof IllegalArgumentException a)throw a;throw new SQLException(e);}}
     }
     public void hide(int id)throws SQLException{
-        // UC_06: Keep the outstanding-loan check stable until the title is hidden.
+        // UC_06 – Giữ điều kiện kiểm tra bản sao đang mượn cho đến khi ẩn xong đầu sách.
         String sql = """
                 UPDATE dbo.sach
                 SET trang_thai='AN'
@@ -104,6 +107,7 @@ public final class BookDAO {
             }
         }
     }
+    // UC_06 – Chỉ hiện lại đầu sách đang ở trạng thái AN và giữ nguyên bản sao, lịch sử mượn.
     public void restore(String code) throws SQLException {
         String sql = """
                 UPDATE dbo.sach
@@ -121,10 +125,12 @@ public final class BookDAO {
     public List<BookCopy> copies(int id)throws SQLException{
         try(Connection c=Database.openConnection();PreparedStatement p=c.prepareStatement("SELECT ma_vach,trang_thai FROM ban_sao_sach WHERE sach_id=? ORDER BY ma_vach")){p.setInt(1,id);try(ResultSet r=p.executeQuery()){List<BookCopy> out=new ArrayList<>();while(r.next())out.add(new BookCopy(r.getString(1),r.getString(2)));return out;}}
     }
+    // UC_21 – Lưu bản sao mới theo mã vạch với trạng thái SAN_SANG.
     public void addCopy(int id,String barcode)throws SQLException{
         if(barcode.isBlank())throw new IllegalArgumentException("Mã vạch không được để trống.");if(barcode.length()>80)throw new IllegalArgumentException("Mã vạch tối đa 80 ký tự.");
         try(Connection c=Database.openConnection();PreparedStatement p=c.prepareStatement("INSERT INTO ban_sao_sach(sach_id,ma_vach,trang_thai) VALUES(?,?,'SAN_SANG')")){p.setInt(1,id);p.setString(2,barcode);p.executeUpdate();}
     }
+    // UC_22 – Đổi trạng thái bản sao. Chỉ cập nhật thủ công bản sao không ở DANG_MUON.
     public void updateCopyState(int id,String barcode,String state)throws SQLException{
         if(!List.of("SAN_SANG","HONG","MAT").contains(state))throw new IllegalArgumentException("Trạng thái không hợp lệ.");
         try(Connection c=Database.openConnection();PreparedStatement p=c.prepareStatement("UPDATE ban_sao_sach SET trang_thai=? WHERE sach_id=? AND ma_vach=? AND trang_thai<>'DANG_MUON'")){p.setString(1,state);p.setInt(2,id);p.setString(3,barcode);if(p.executeUpdate()==0)throw new SQLException("Không tìm thấy bản sao hoặc bản sao đang được mượn.");}

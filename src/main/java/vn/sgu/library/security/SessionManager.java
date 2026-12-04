@@ -18,6 +18,7 @@ public final class SessionManager {
         return Optional.ofNullable(CURRENT.get());
     }
 
+    // UC_02 – Kết thúc phiên. Xóa thông tin người dùng hiện tại khỏi bộ nhớ.
     public static void end() {
         CURRENT.set(null);
     }

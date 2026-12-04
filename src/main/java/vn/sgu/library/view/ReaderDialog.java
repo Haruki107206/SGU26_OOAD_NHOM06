@@ -64,14 +64,18 @@ public final class ReaderDialog {
             search.setText("");
             refresh(dialog);
         });
+        // UC_07 – Lập thẻ độc giả. Tạo hồ sơ và cấp thẻ mới có hạn 12 tháng.
         add.addActionListener(event -> editReader(dialog, null));
+        // UC_19 – Sửa hồ sơ độc giả. Nạp thông tin của dòng được chọn vào biểu mẫu.
         edit.addActionListener(event -> {
             Integer id = selectedReaderId(dialog);
             if (id != null) {
                 editReader(dialog, id);
             }
         });
+        // UC_09 – Khóa thẻ độc giả. Ghi lý do khóa trước khi cập nhật trạng thái thẻ.
         lock.addActionListener(event -> lockSelectedCard(dialog));
+        // UC_08 – Gia hạn thẻ độc giả. Nhập số tháng và kiểm tra trạng thái thẻ, công nợ.
         renew.addActionListener(event -> renewSelectedCard(dialog));
         close.addActionListener(event -> dialog.dispose());
         refresh(dialog);

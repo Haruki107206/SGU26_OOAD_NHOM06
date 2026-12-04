@@ -25,6 +25,7 @@ public final class CatalogDAO {
         }
     }
 
+    // UC_23, UC_24 – Thêm hoặc sửa mục danh mục nền. id rỗng là thêm mục mới.
     public void save(Category category, Integer id, String name) throws SQLException {
         String sql = id == null
                 ? "INSERT INTO " + category.table + "(" + category.nameColumn + ") VALUES(?)"
@@ -43,6 +44,7 @@ public final class CatalogDAO {
         }
     }
 
+    // UC_25 – Xóa mục danh mục nền sau khi kiểm tra dữ liệu tham chiếu.
     public void delete(Category category, int id) throws SQLException {
         String sql = "DELETE FROM " + category.table + " WHERE id=? AND NOT EXISTS "
                 + "(SELECT 1 FROM " + category.referenceTable + " WHERE "

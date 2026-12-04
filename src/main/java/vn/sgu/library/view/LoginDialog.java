@@ -137,6 +137,7 @@ public final class LoginDialog {
                 authenticating = false;
             }
         };
+        // UC_01 – Đăng nhập. Cả nút Đăng nhập và phím Enter đều chạy luồng xác thực.
         login.addActionListener(event -> submit.run());
         password.addActionListener(event -> login.doClick());
         frame.addWindowListener(new WindowAdapter() {

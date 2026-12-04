@@ -50,6 +50,7 @@ public final class ReaderDAO {
         }
     }
 
+    // UC_20 – Đọc hồ sơ và thông tin thẻ theo tài khoản độc giả được liên kết.
     public Reader findByAccountId(int accountId) throws SQLException {
         String sql = READER_COLUMNS + " WHERE d.ma_tai_khoan=?";
         try (Connection connection = Database.openConnection();
@@ -61,6 +62,7 @@ public final class ReaderDAO {
         }
     }
 
+    // UC_07 – Lập thẻ. Tạo hồ sơ độc giả và cấp thẻ trong cùng giao dịch.
     public void create(String fullName, LocalDate birthDate, String identity, String unit,
                        String email, String phone) throws SQLException {
         validate(fullName, birthDate, identity, unit, email, phone);
@@ -97,6 +99,7 @@ public final class ReaderDAO {
         }
     }
 
+    // UC_19 – Sửa hồ sơ độc giả theo id và kiểm tra lại thông tin nhập.
     public void update(int id, String fullName, LocalDate birthDate, String identity,
                        String unit, String email, String phone) throws SQLException {
         validate(fullName, birthDate, identity, unit, email, phone);
@@ -119,6 +122,7 @@ public final class ReaderDAO {
         }
     }
 
+    // UC_09 – Khóa thẻ. Cập nhật trạng thái KHOA và ghi lý do.
     public void lockCard(int cardId, String reason) throws SQLException {
         if (reason == null || reason.isBlank() || reason.trim().length() > 250) {
             throw new IllegalArgumentException("Lý do khóa thẻ bắt buộc và tối đa 250 ký tự.");
@@ -137,6 +141,7 @@ public final class ReaderDAO {
         }
     }
 
+    // UC_08 – Gia hạn thẻ. Kiểm tra thẻ và công nợ, sau đó cập nhật ngày hết hạn.
     public void renewCard(int readerId, int months) throws SQLException {
         if (months <= 0) {
             throw new IllegalArgumentException("Số tháng gia hạn phải lớn hơn 0.");

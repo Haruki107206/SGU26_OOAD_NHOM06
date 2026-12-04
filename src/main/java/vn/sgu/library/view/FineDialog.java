@@ -52,8 +52,10 @@ public final class FineDialog {
         actions.add(reload);
         actions.add(close);
         dialog.add(actions, BorderLayout.SOUTH);
+        // UC_12 – Lập phiếu phạt. Nhập thông tin độc giả và các chi tiết vi phạm.
         create.addActionListener(event -> createFine(dialog));
         details.addActionListener(event -> showDetails(dialog));
+        // UC_12 – Ghi nhận thanh toán. Chọn phiếu, hình thức thu và xác nhận đã thu đủ.
         payment.addActionListener(event -> markPaid(dialog));
         reload.addActionListener(event -> refresh(dialog));
         close.addActionListener(event -> dialog.dispose());

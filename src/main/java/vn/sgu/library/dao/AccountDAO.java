@@ -55,6 +55,7 @@ public final class AccountDAO {
         }
     }
 
+    // UC_16 – Tạo tài khoản và liên kết hồ sơ nếu vai trò là độc giả.
     public int create(String username, String passwordHash, UserRole role, Integer readerId)
             throws SQLException {
         validate(username, role, readerId);
@@ -99,6 +100,7 @@ public final class AccountDAO {
         }
     }
 
+    // UC_17 – Cập nhật tên đăng nhập, vai trò và liên kết hồ sơ của tài khoản.
     public void update(int accountId, String username, UserRole role, Integer readerId)
             throws SQLException {
         validate(username, role, readerId);
@@ -143,6 +145,7 @@ public final class AccountDAO {
         }
     }
 
+    // UC_18 – Cập nhật trạng thái HOAT_DONG hoặc KHOA cho tài khoản.
     public void setActive(int accountId, boolean active) throws SQLException {
         String status = active ? "HOAT_DONG" : "KHOA";
         try (Connection connection = Database.openConnection();

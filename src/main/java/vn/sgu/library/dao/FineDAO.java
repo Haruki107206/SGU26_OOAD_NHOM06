@@ -66,6 +66,7 @@ public final class FineDAO {
         }
     }
 
+    // UC_12 – Lập phiếu phạt. Lưu phiếu và các dòng vi phạm trong cùng giao dịch.
     public long create(int readerId, int staffAccountId, List<FineLine> details) throws SQLException {
         if (details == null || details.isEmpty()) {
             throw new IllegalArgumentException("Phiếu phạt phải có ít nhất một chi tiết vi phạm.");
@@ -160,6 +161,7 @@ public final class FineDAO {
         return fineId;
     }
 
+    // UC_12 – Ghi nhận đã thu. Cập nhật trạng thái, phương thức và thời điểm thanh toán.
     public void markPaid(long fineId, String paymentMethod, int staffAccountId) throws SQLException {
         if (!List.of("TienMat", "QR").contains(paymentMethod)) {
             throw new IllegalArgumentException("Hình thức thanh toán không hợp lệ.");

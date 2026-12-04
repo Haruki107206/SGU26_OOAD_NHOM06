@@ -51,13 +51,16 @@ public final class AccountDialog {
         actions.add(reload);
         actions.add(close);
         dialog.add(actions, BorderLayout.SOUTH);
+        // UC_16 – Tạo tài khoản. Admin cấp tài khoản và chọn vai trò, hồ sơ độc giả nếu cần.
         add.addActionListener(event -> editAccount(dialog, null));
+        // UC_17 – Cập nhật tài khoản. Chọn dòng để sửa tên, vai trò hoặc liên kết hồ sơ.
         edit.addActionListener(event -> {
             Account account = selectedAccount(dialog);
             if (account != null) {
                 editAccount(dialog, account);
             }
         });
+        // UC_18 – Khóa hoặc mở khóa tài khoản. Yêu cầu xác nhận trước khi đổi trạng thái.
         toggle.addActionListener(event -> toggleStatus(dialog));
         reload.addActionListener(event -> refresh(dialog));
         close.addActionListener(event -> dialog.dispose());

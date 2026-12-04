@@ -16,6 +16,7 @@ public final class AuthDAO {
     private static final String DEFAULT_ADMIN_USERNAME = "Admin";
     private static final String DEFAULT_ADMIN_PASSWORD = "admin@12345";
 
+    // UC_01 – Xác thực tài khoản. Kiểm tra mật khẩu, trạng thái, số lần sai và vai trò.
     public UserSession authenticate(String username, char[] password)
             throws SQLException, AuthenticationException {
         try (Connection connection = Database.openConnection()) {
@@ -103,6 +104,7 @@ public final class AuthDAO {
         }
     }
 
+    // UC_03 – Lưu mật khẩu mới. Kiểm tra mật khẩu hiện tại trước khi cập nhật mã băm.
     public void changePassword(int accountId, char[] currentPassword, char[] newPassword)
             throws SQLException, AuthenticationException {
         if (currentPassword == null || currentPassword.length == 0

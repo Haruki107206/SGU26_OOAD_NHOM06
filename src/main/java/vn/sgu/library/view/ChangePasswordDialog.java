@@ -18,6 +18,7 @@ public final class ChangePasswordDialog {
         new ChangePasswordDialog().open(owner);
     }
 
+    // UC_03 – Đổi mật khẩu. Nhập mật khẩu hiện tại, mật khẩu mới và phần xác nhận.
     private void open(Window owner) {
         JPasswordField current = new JPasswordField(20);
         JPasswordField next = new JPasswordField(20);

@@ -23,6 +23,7 @@ public final class ReportDialog {
     private ReportDialog(){}
     public static void show(Window owner){new ReportDialog().open(owner);}
 
+    // UC_15 – Xem thống kê tổng quan và xuất CSV danh sách Top 10 đầu sách được mượn.
     private void open(Window owner){
         JDialog dialog=new JDialog(owner,"Báo cáo tổng quan thư viện",Dialog.ModalityType.APPLICATION_MODAL);dialog.setSize(760,470);dialog.setLocationRelativeTo(owner);dialog.setLayout(new BorderLayout(10,10));
         stats.setBorder(BorderFactory.createEmptyBorder(12,12,12,12));dialog.add(stats,BorderLayout.NORTH);table.setAutoCreateRowSorter(true);dialog.add(new JScrollPane(table),BorderLayout.CENTER);

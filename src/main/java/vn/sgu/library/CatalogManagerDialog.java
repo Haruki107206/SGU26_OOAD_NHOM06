@@ -38,8 +38,13 @@ final class CatalogManagerDialog {
         JButton add=new JButton("Thêm"),edit=new JButton("Sửa tên"),remove=new JButton("Xóa mục chưa dùng"),close=new JButton("Đóng");
         actions.add(add);actions.add(edit);actions.add(remove);actions.add(close);dialog.add(actions,BorderLayout.SOUTH);
         catalog.addActionListener(e->refresh(dialog));
-        add.addActionListener(e->save(dialog,false));edit.addActionListener(e->save(dialog,true));
-        remove.addActionListener(e->delete(dialog));close.addActionListener(e->dialog.dispose());
+        // UC_23 – Thêm mục danh mục nền. Chọn tác giả, thể loại, nhà xuất bản hoặc kệ.
+        add.addActionListener(e->save(dialog,false));
+        // UC_24 – Sửa mục danh mục nền. Cập nhật tên của dòng được chọn.
+        edit.addActionListener(e->save(dialog,true));
+        // UC_25 – Xóa mục danh mục nền chưa dùng. Kiểm tra tham chiếu trước khi xóa.
+        remove.addActionListener(e->delete(dialog));
+        close.addActionListener(e->dialog.dispose());
         refresh(dialog);dialog.setVisible(true);
     }
 

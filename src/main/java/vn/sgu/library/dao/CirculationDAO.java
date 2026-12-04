@@ -18,6 +18,7 @@ import java.util.List;
 import java.util.UUID;
 
 public final class CirculationDAO {
+    // UC_10 – Lập phiếu mượn. Kiểm tra điều kiện, lưu phiếu và cập nhật trạng thái bản sao trong cùng giao dịch.
     public String borrow(String readerCode, String barcodeList, int staffAccountId) throws SQLException {
         LinkedHashSet<String> barcodes = new LinkedHashSet<>();
         for (String raw : barcodeList.split(",")) {
@@ -76,7 +77,7 @@ public final class CirculationDAO {
                     throw new SQLException("Độc giả đã mượn hoặc sắp vượt giới hạn 5 bản sao.");
                 }
 
-                // UC_10: Hold the title lock until the loan and copy states are committed.
+                // UC_10 – Giữ khóa đầu sách đến khi lưu xong phiếu mượn và trạng thái bản sao.
                 List<Integer> copyIds = new ArrayList<>();
                 try (PreparedStatement statement = connection.prepareStatement("""
                         SELECT bs.id
@@ -174,6 +175,7 @@ public final class CirculationDAO {
         }
     }
 
+    // UC_20 – Truy vấn lịch sử mượn trả theo hồ sơ của độc giả.
     public List<LoanHistory> findHistory(int readerId) throws SQLException {
         String sql = """
                 SELECT pm.ma_phieu,s.ten_sach,pm.ngay_muon,ct.han_tra,ct.ngay_tra,ct.trang_thai,
@@ -203,6 +205,7 @@ public final class CirculationDAO {
         }
     }
 
+    // UC_11 – Ghi nhận trả. Cập nhật dòng mượn, bản sao và khoản phạt nếu có.
     public ReturnResult returnCopy(int detailId, String returnCondition, BigDecimal compensation,
                                    int staffAccountId) throws SQLException {
         if (!List.of("TOT", "HONG", "MAT").contains(returnCondition)) {
@@ -304,6 +307,7 @@ public final class CirculationDAO {
         }
     }
 
+    // UC_14 – Gia hạn lượt mượn tại quầy. Kiểm tra điều kiện trước khi cộng 7 ngày và lưu lịch sử gia hạn.
     public LocalDate renew(int detailId, int staffAccountId) throws SQLException {
         try (Connection connection = Database.openConnection()) {
             connection.setAutoCommit(false);

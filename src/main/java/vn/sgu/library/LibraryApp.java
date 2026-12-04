@@ -118,12 +118,17 @@ public final class LibraryApp {
         accounts.setVisible(adminRole);
         myProfile.setVisible(readerRole);
 
+        // UC_13 – Tra cứu sách. Bấm Tìm kiếm hoặc Enter để lọc các đầu sách đang hoạt động.
         find.addActionListener(e -> refresh(search.getText()));
         search.addActionListener(e -> refresh(search.getText()));
         reset.addActionListener(e -> { search.setText(""); refresh(""); });
+        // UC_04 – Thêm đầu sách. Truyền id rỗng để mở biểu mẫu thêm mới.
         add.addActionListener(e -> editBook(frame, null));
+        // UC_05 – Cập nhật đầu sách. Lấy id của dòng đã chọn rồi nạp dữ liệu vào biểu mẫu.
         edit.addActionListener(e -> { Integer id = selectedBookId(frame); if (id != null) editBook(frame, id); });
+        // UC_06 – Ẩn đầu sách. Mở xác nhận, sau đó kiểm tra bản sao đang mượn trước khi ẩn.
         hide.addActionListener(e -> hideBook(frame));
+        // UC_06 – Hiện lại đầu sách. Mở danh sách đầu sách đã ẩn để chọn sách cần khôi phục.
         hidden.addActionListener(e -> showHiddenBooks(frame));
         copies.addActionListener(e -> manageCopies(frame));
         catalogs.addActionListener(e -> { CatalogManagerDialog.show(frame, dao); refresh(search.getText()); });
@@ -134,6 +139,7 @@ public final class LibraryApp {
         fines.addActionListener(e -> FineDialog.show(frame));
         myProfile.addActionListener(e -> ReaderSelfDialog.show(frame));
         changePassword.addActionListener(e -> ChangePasswordDialog.show(frame));
+        // UC_02 – Đăng xuất. Sau khi xác nhận, kết thúc phiên và mở lại màn hình đăng nhập.
         logout.addActionListener(e -> {
             if (JOptionPane.showConfirmDialog(frame, "Đăng xuất khỏi hệ thống?",
                     "Xác nhận", JOptionPane.YES_NO_OPTION) == JOptionPane.YES_OPTION) {
@@ -231,6 +237,7 @@ public final class LibraryApp {
         restore.setEnabled(false);
         hiddenTable.getSelectionModel().addListSelectionListener(
                 e -> restore.setEnabled(hiddenTable.getSelectedRow() >= 0));
+        // UC_06 – Ghi nhận hiện lại. Khôi phục đầu sách đã chọn rồi tải lại hai danh sách.
         restore.addActionListener(e -> {
             int viewRow = hiddenTable.getSelectedRow();
             if (viewRow < 0) return;
@@ -273,7 +280,9 @@ public final class LibraryApp {
             buttons.add(add);buttons.add(state);buttons.add(close);dialog.add(buttons,BorderLayout.SOUTH);
             Runnable load=()->{try{copyModel.setRowCount(0);for(BookCopy row:dao.copies(id))copyModel.addRow(new Object[]{row.barcode(),row.status()});}catch(SQLException ex){showError(dialog,ex);}};
             load.run();
+            // UC_21 – Thêm bản sao. Nhập mã vạch riêng cho một cuốn vật lý.
             add.addActionListener(e->{String barcode=JOptionPane.showInputDialog(dialog,"Nhập mã vạch cho bản sao mới:");if(barcode==null)return;try{dao.addCopy(id,barcode.trim());load.run();refresh(search.getText());}catch(SQLException|IllegalArgumentException ex){showError(dialog,ex);}});
+            // UC_22 – Đổi trạng thái bản sao. Bản sao đang mượn do phân hệ mượn/trả xử lý.
             state.addActionListener(e->{int row=copyTable.getSelectedRow();if(row<0){JOptionPane.showMessageDialog(dialog,"Vui lòng chọn một bản sao.");return;}String barcode=String.valueOf(copyModel.getValueAt(row,0)),old=String.valueOf(copyModel.getValueAt(row,1));if("DANG_MUON".equals(old)){JOptionPane.showMessageDialog(dialog, DialogText.wrap("Trạng thái ĐANG_MUON chỉ được cập nhật bởi phân hệ mượn/trả."));return;}Object[] states={"SAN_SANG","HONG","MAT"};Object selected=JOptionPane.showInputDialog(dialog,"Chọn trạng thái mới:","Cập nhật bản sao",JOptionPane.PLAIN_MESSAGE,null,states,old);if(selected==null)return;try{dao.updateCopyState(id,barcode,String.valueOf(selected));load.run();refresh(search.getText());}catch(SQLException ex){showError(dialog,ex);}});
             close.addActionListener(e->dialog.dispose());dialog.setVisible(true);
         } catch (SQLException ex) { showError(parent, ex); }
